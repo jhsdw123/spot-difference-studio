@@ -43,27 +43,58 @@ const CURATED = [
 const curatedIds = new Set(CURATED.map(c => bySuffix(c.pair)?.id).filter(Boolean));
 
 // ---- audience rotation for bulk pins ----
+// hooks: 3 variants per audience, rotated per pin so same-audience pins don't share copy
 const AUD = [
   { line2: 'for Kids — Screen-Free Fun', accent: '#dd5514', board2: 'Spot the Difference for Kids',
-    t: 'Spot the Difference for Kids', s: 'a fun screen-free activity that builds observation skills and concentration for kids.' },
+    t: 'Spot the Difference for Kids', hooks: [
+      'a fun screen-free activity that builds observation skills and concentration for kids.',
+      'kids love the hunt, and parents love the quiet focus it brings.',
+      'a playful way for children to train visual attention without a screen.'] },
   { line2: 'Brain Game for Adults', accent: '#0369a1', board2: 'Hard Spot the Difference Puzzles for Adults',
-    t: 'Spot the Difference Brain Game for Adults', s: 'a genuinely challenging brain game for adults who enjoy attention-to-detail puzzles.' },
+    t: 'Spot the Difference Brain Game for Adults', hooks: [
+      'a genuinely challenging brain game for adults who enjoy attention-to-detail puzzles.',
+      'the differences are subtle — a real test of adult observation skills.',
+      'a satisfying attention workout for grown-up puzzle fans.'] },
   { line2: 'for Seniors & Memory Care', accent: '#7c3aed', board2: 'Spot the Difference for Seniors & Memory Care',
-    t: 'Spot the Difference for Seniors', s: 'a dignified, gentle cognitive activity for seniors and memory care.' },
+    t: 'Spot the Difference for Seniors', hooks: [
+      'a dignified, gentle cognitive activity for seniors and memory care.',
+      'a calm, age-respectful brain exercise for older adults and care settings.',
+      'gentle mental stimulation that fits beautifully into senior activity programs and memory care.'] },
   { line2: 'Classroom & ESL Activity', accent: '#0e7490', board2: 'Spot the Difference for Kids',
-    t: 'Classroom Spot the Difference Activity', s: 'a no-prep classroom worksheet for ESL speaking practice, early finishers, and brain breaks.' },
+    t: 'Classroom Spot the Difference Activity', hooks: [
+      'a no-prep classroom worksheet for ESL speaking practice, early finishers, and brain breaks.',
+      'teachers use it for morning work, brain breaks, and describe-the-difference speaking practice.',
+      'an instant no-prep activity for early finishers and ESL description practice.'] },
   { line2: 'Road Trip Boredom Buster', accent: '#15803d', board2: 'Spot the Difference for Kids',
-    t: 'Road Trip Spot the Difference', s: 'a back-seat boredom buster for car trips and flights — kids can self-check with the online answer key.' },
+    t: 'Road Trip Spot the Difference', hooks: [
+      'a back-seat boredom buster for car trips and flights — kids can self-check with the online answer key.',
+      'slips into any travel bag and keeps the back seat peaceful for miles.',
+      'pack a few for the next car trip or flight — no batteries, no mess.'] },
   { line2: 'Quiet Time Activity', accent: '#a16207', board2: 'Spot the Difference for Kids',
-    t: 'Quiet Time Spot the Difference', s: 'a calm, independent quiet-time activity with a built-in finish line.' },
-  { line2: 'Family Game Night Edition', accent: '#b91c1c', board2: 'Free Printable Spot the Difference Puzzles',
-    t: 'Family Spot the Difference Game', s: 'print two copies and race — a free family game night in one sheet.' },
+    t: 'Quiet Time Spot the Difference', hooks: [
+      'a calm, independent quiet-time activity with a built-in finish line.',
+      'perfect for quiet time: focused, self-contained, and satisfying to finish.',
+      'an independent activity kids can settle into while the house stays calm.'] },
+  { line2: 'Family Game Night Edition', accent: '#b91c1c', board2: 'Spot the Difference for Kids',
+    t: 'Family Spot the Difference Game', hooks: [
+      'print two copies and race — a free family game night in one sheet.',
+      'a family game night on one sheet: print a copy for everyone and see who spots them all first.',
+      'turn it into a race — the first player to circle every difference wins.'] },
   { line2: 'Coffee Break Challenge', accent: '#0f766e', board2: 'Hard Spot the Difference Puzzles for Adults',
-    t: 'Coffee Break Spot the Difference', s: 'a five-minute visual challenge for your coffee break — sharper than doomscrolling.' },
+    t: 'Coffee Break Spot the Difference', hooks: [
+      'a five-minute visual challenge for your coffee break — sharper than doomscrolling.',
+      'five focused minutes with your coffee — a small daily win for your attention span.',
+      'a quick desk-side brain reset that beats another scroll through your feed.'] },
   { line2: 'Rainy Day Rescue Edition', accent: '#4338ca', board2: 'Spot the Difference for Kids',
-    t: 'Rainy Day Spot the Difference', s: 'a rainy-day rescue for stir-crazy kids — screen-free and mess-free.' },
-  { line2: 'Waiting Room Kit', accent: '#be185d', board2: 'Free Printable Spot the Difference Puzzles',
-    t: 'Waiting Room Spot the Difference', s: 'the perfect waiting-room and restaurant sheet — weighs nothing, calms everything.' },
+    t: 'Rainy Day Spot the Difference', hooks: [
+      'a rainy-day rescue for stir-crazy kids — screen-free and mess-free.',
+      'when the weather cancels the plans, print a stack and watch the afternoon sort itself out.',
+      'an indoor-day lifesaver: no screens, no mess, just focused fun.'] },
+  { line2: 'Waiting Room Kit', accent: '#be185d', board2: 'Spot the Difference for Kids',
+    t: 'Waiting Room Spot the Difference', hooks: [
+      'the perfect waiting-room and restaurant sheet — weighs nothing, calms everything.',
+      'fold one into your bag for appointments and restaurants — instant patience on paper.',
+      'a pocket-sized patience kit for waiting rooms, restaurants, and long lines.'] },
 ];
 
 // ---- layout ----
@@ -192,13 +223,56 @@ if (ALL) {
 }
 
 // ---- helper data file ----
+// Anti-spam copy variation: each desc is composed from rotating sentence pools
+// (opener x hook x answer-check x closer), picked deterministically from the stable
+// puzzle number so regenerating never changes an already-uploaded pin's text.
 const styleWord = s => s === 'toon' ? 'cartoon' : 'realistic photo-style';
-const pinsAll = bulk.sort((a, b) => a.num - b.num).map(({ num, file, style, count, aud }) => ({
-  num, file, style, count,
-  title: `${aud.t} — Free Printable (${count} Differences)`,
-  desc: `Free printable spot the difference puzzle with ${count} differences to find — ${aud.s} Download, print, and play; check answers anytime by scanning the QR code or entering Puzzle #${num} on our site. Every finished puzzle doubles as a coloring page, and you can print unlimited new ones free.`,
-  alt: `Free printable spot the difference puzzle number ${num} — two ${styleWord(style)} scenes with ${count} differences to find, answer key online`,
-  board2: aud.board2,
-}));
+
+const OPENERS = [
+  (c, sw) => `Free printable spot the difference puzzle with ${c} differences to find —`,
+  (c, sw) => `Can you find all ${c} differences? Free printable ${sw} spot the difference puzzle —`,
+  (c, sw) => `Free find-the-differences printable with ${c} changes hidden between two ${sw} scenes —`,
+  (c, sw) => `Printable picture puzzle: two nearly identical ${sw} scenes hide ${c} differences —`,
+  (c, sw) => `A free spot the difference worksheet with ${c} differences waiting to be found —`,
+];
+const MIDDLES = [
+  n => `Download, print, and play; check answers anytime by scanning the QR code or entering Puzzle #${n} on our site.`,
+  n => `Just print and play — when you're done, scan the QR code or look up Puzzle #${n} online for the answer key.`,
+  n => `Print it out, hunt them down, then verify with the QR code or by typing Puzzle #${n} on our answer page.`,
+  n => `Stuck on the last one? Scan the QR code or enter Puzzle #${n} on our site to check the answer key.`,
+  n => `The answer key for Puzzle #${n} is one QR scan away — or just type the number on our website.`,
+  n => `Every sheet includes a QR code; scan it or enter Puzzle #${n} online to reveal the answers.`,
+];
+const CLOSERS = [
+  'Every finished puzzle doubles as a coloring page, and you can print unlimited new ones free.',
+  'When you finish, color it in — and print as many brand-new puzzles as you like, always free.',
+  'Print unlimited new puzzles at any difficulty on our site — all free, no signup.',
+  'Bonus: every puzzle doubles as a coloring page once you\'re done searching.',
+  'Our generator makes endless new puzzles free — easy to hard, cartoon and photo styles.',
+  'Grab more anytime: unlimited free printable puzzles, and each one doubles as a coloring page.',
+];
+const TITLES = [
+  (t, c) => `${t} — Free Printable (${c} Differences)`,
+  (t, c) => `Free Printable: ${t} — Find ${c} Differences`,
+  (t, c) => `${t} (${c} Differences) — Free Printable Puzzle`,
+];
+const ALTS = [
+  (n, sw, c) => `Free printable spot the difference puzzle number ${n} — two ${sw} scenes with ${c} differences to find, answer key online`,
+  (n, sw, c) => `Printable spot the difference puzzle #${n} with ${c} differences between two ${sw} scenes, free with online answer key`,
+  (n, sw, c) => `Two ${sw} scenes with ${c} differences to find — free printable spot the difference puzzle number ${n}, answers online`,
+];
+
+const pinsAll = bulk.sort((a, b) => a.num - b.num).map(({ num, file, style, count, aud }) => {
+  const sw = styleWord(style);
+  const idx = Math.floor((num - 1) / AUD.length); // per-audience sequence 0..~32
+  return {
+    num, file, style, count,
+    title: TITLES[(idx + 1) % TITLES.length](aud.t, count),
+    desc: `${OPENERS[idx % OPENERS.length](count, sw)} ${aud.hooks[idx % aud.hooks.length]} ${MIDDLES[idx % MIDDLES.length](num)} ${CLOSERS[(idx + 3) % CLOSERS.length]}`,
+    alt: ALTS[idx % ALTS.length](num, sw, count),
+    board2: aud.board2,
+    link: `${SITE}?utm_source=pinterest&utm_medium=pin&utm_content=puzzle-${num}`,
+  };
+});
 writeFileSync(HELPER_DATA, '// generated by tools/make-pins.mjs — do not edit by hand\nconst PINS_ALL = ' + JSON.stringify(pinsAll, null, 1) + ';\n');
 console.log(`helper data: ${pinsAll.length} bulk pins -> ${HELPER_DATA}`);
