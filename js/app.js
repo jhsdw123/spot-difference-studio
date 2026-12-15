@@ -7,8 +7,8 @@ import { loadLibrary, librarySize, getLibraryPuzzle, sampleLibraryPuzzles, photo
 const CONFIG = {
   // shown in PDF footers; uses the real host once deployed, falls back to the target domain locally
   siteUrl: /localhost|127\.0\.0\.1/.test(location.hostname) ? 'spotdifferencestudio.com' : location.host,
-  gumroadUrl: 'https://gumroad.com/l/REPLACE_ME', // Pro product URL (set after creating the Gumroad product)
-  gumroadProductId: '',                            // optional: enables online license verification
+  // Pro checkout + license server (Cloudflare Worker, folder sds-pro-worker). ?proapi= override works on localhost only
+  proApi: (/localhost|127\.0\.0\.1/.test(location.hostname) && new URLSearchParams(location.search).get('proapi')) || 'https://sds-pro.ielts-room.workers.dev',
   youtubeUrl: 'https://www.youtube.com/@SpotHunt', // Spot Hunt channel URL for cross-promotion
 };
 
@@ -34,20 +34,80 @@ const $$ = (sel) => [...document.querySelectorAll(sel)];
 
 const LICENSE_RE = /^[A-F0-9]{8}-[A-F0-9]{8}-[A-F0-9]{8}-[A-F0-9]{8}$/i;
 
+async function proPost(path, data) {
+  const res = await fetch(CONFIG.proApi + path, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data),
+  });
+  return { status: res.status, data: await res.json().catch(() => ({})) };
+}
+
+// Only keys issued by our license server are accepted.
 async function checkLicense(key) {
-  if (!LICENSE_RE.test(key.trim())) return { ok: false, msg: 'That does not look like a license key.' };
-  if (CONFIG.gumroadProductId) {
-    try {
-      const res = await fetch('https://api.gumroad.com/v2/licenses/verify', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: new URLSearchParams({ product_id: CONFIG.gumroadProductId, license_key: key.trim() }),
-      });
-      const data = await res.json();
-      if (!data.success) return { ok: false, msg: 'License key not found. Check for typos.' };
-    } catch (e) { /* offline / CORS — fall through to format acceptance */ }
+  key = key.trim().toUpperCase();
+  if (!LICENSE_RE.test(key)) return { ok: false, msg: 'That does not look like a license key.' };
+  try {
+    const r = await proPost('/verify', { key });
+    if (r.data.ok) return { ok: true };
+    return { ok: false, msg: 'License key not found. Check for typos.' };
+  } catch (e) {
+    return { ok: false, msg: 'Could not reach the license server. Please try again in a moment.', offline: true };
   }
-  return { ok: true };
+}
+
+function unlockWithKey(key) {
+  localStorage.setItem('sds_license', key);
+  applyPro(true);
+}
+
+/* ---------- PayPal checkout ---------- */
+
+function loadScript(src) {
+  return new Promise((ok, fail) => {
+    const el = document.createElement('script');
+    el.src = src; el.onload = ok; el.onerror = fail;
+    document.head.appendChild(el);
+  });
+}
+
+async function setupCheckout() {
+  const box = $('#paypal-buttons');
+  const msg = $('#checkout-msg');
+  if (!box) return;
+  try {
+    const cfg = await (await fetch(CONFIG.proApi + '/config')).json();
+    if (!cfg.clientId) throw new Error('not configured');
+    await loadScript(`https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(cfg.clientId)}&currency=${cfg.currency || 'USD'}&intent=capture`);
+    window.paypal.Buttons({
+      style: { layout: 'vertical', shape: 'pill', label: 'pay' },
+      createOrder: async () => {
+        msg.className = 'license-msg'; msg.textContent = '';
+        const r = await proPost('/order', {});
+        if (!r.data.id) throw new Error('order');
+        return r.data.id;
+      },
+      onApprove: async (data) => {
+        msg.className = 'license-msg'; msg.textContent = 'Confirming your payment…';
+        const r = await proPost('/capture', { orderID: data.orderID });
+        if (r.data.key) {
+          $('#new-key-value').textContent = r.data.key;
+          $('#new-key').style.display = '';
+          msg.classList.add('ok');
+          msg.textContent = `Payment received — Pro unlocked! Order ID: ${data.orderID}`;
+          unlockWithKey(r.data.key);
+        } else {
+          msg.classList.add('err');
+          msg.textContent = `We could not confirm the payment. If you were charged, use "Lost your key?" with order ID ${data.orderID}.`;
+        }
+      },
+      onError: () => {
+        msg.className = 'license-msg err';
+        msg.textContent = 'Checkout failed. Please try again.';
+      },
+    }).render(box);
+  } catch (e) {
+    msg.className = 'license-msg err';
+    msg.textContent = 'Checkout is temporarily unavailable. Please try again later.';
+  }
 }
 
 function applyPro(on) {
@@ -226,15 +286,29 @@ function bind() {
     msg.textContent = 'Checking…';
     const res = await checkLicense(key);
     if (res.ok) {
-      localStorage.setItem('sds_license', key.trim());
+      unlockWithKey(key.trim().toUpperCase());
       msg.classList.add('ok'); msg.textContent = 'Pro unlocked. Enjoy!';
-      applyPro(true);
     } else {
       msg.classList.add('err'); msg.textContent = res.msg;
     }
   });
 
-  $$('.gumroad-link').forEach(a => { a.href = CONFIG.gumroadUrl; });
+  $('#recover-btn')?.addEventListener('click', async () => {
+    const msg = $('#recover-msg');
+    msg.className = 'license-msg'; msg.textContent = 'Looking up…';
+    try {
+      const r = await proPost('/recover', { email: $('#recover-email').value, orderID: $('#recover-order').value });
+      if (r.data.key) {
+        $('#license-input').value = r.data.key;
+        msg.classList.add('ok'); msg.textContent = `Found it: ${r.data.key} — click Apply.`;
+      } else {
+        msg.classList.add('err'); msg.textContent = 'No purchase found for that email and order ID.';
+      }
+    } catch (e) {
+      msg.classList.add('err'); msg.textContent = 'Could not reach the license server. Please try again.';
+    }
+  });
+  setupCheckout();
   if (CONFIG.youtubeUrl) {
     const yt = $('#yt-link');
     if (yt) { yt.href = CONFIG.youtubeUrl; yt.style.display = ''; }
@@ -245,6 +319,13 @@ function bind() {
 
 document.addEventListener('DOMContentLoaded', () => {
   bind();
-  if (localStorage.getItem('sds_license')) applyPro(true);
+  const saved = localStorage.getItem('sds_license');
+  if (saved) {
+    applyPro(true);
+    // re-check in the background; drop keys our server never issued (network errors keep Pro on)
+    checkLicense(saved).then(r => {
+      if (!r.ok && !r.offline) { localStorage.removeItem('sds_license'); applyPro(false); }
+    });
+  }
   setStyle(state.style);
 });

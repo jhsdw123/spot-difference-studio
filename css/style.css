@@ -349,6 +349,12 @@ input[type="number"]:focus, input[type="text"]:focus, select:focus {
 }
 .license-row { display: flex; gap: 8px; }
 .license-msg { font-size: 0.85rem; min-height: 1.2em; }
+.paypal-buttons { min-height: 45px; }
+.new-key { background: #fff8e6; border: 2px dashed #f5a91f; border-radius: 12px; padding: 10px; font-size: .85rem; font-weight: 700; }
+.new-key code { display: block; margin-top: 6px; font-size: .95rem; word-break: break-all; user-select: all; }
+.recover { text-align: left; font-size: .85rem; margin-top: 6px; }
+.recover summary { cursor: pointer; font-weight: 700; }
+.recover p { margin: 6px 0; }
 .license-msg.ok { color: #2f6b2f; font-weight: 800; }
 .license-msg.err { color: var(--accent); font-weight: 700; }
 

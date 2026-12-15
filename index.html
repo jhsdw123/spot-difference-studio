@@ -200,7 +200,12 @@
     </div>
     <div class="pro-box">
       <div class="pro-price">$29 <small>one-time</small></div>
-      <a class="btn btn-primary gumroad-link" href="#" target="_blank" rel="noopener">Get Pro on Gumroad</a>
+      <div id="paypal-buttons" class="paypal-buttons"></div>
+      <div id="checkout-msg" class="license-msg"></div>
+      <div id="new-key" class="new-key" style="display:none;">
+        <div>Your Pro license key — save it somewhere safe:</div>
+        <code id="new-key-value"></code>
+      </div>
       <div id="pro-status" class="license-msg ok"></div>
       <div id="license-box">
         <label class="head" for="license-input" style="font-size:.85rem;font-weight:700;display:block;text-align:left;margin-bottom:6px;">Already bought? Enter your license key:</label>
@@ -209,6 +214,16 @@
           <button class="btn btn-secondary" id="license-apply" style="width:auto;">Apply</button>
         </div>
         <div id="license-msg" class="license-msg"></div>
+        <details class="recover">
+          <summary>Lost your key?</summary>
+          <p>Enter your PayPal email and the transaction ID from your PayPal receipt.</p>
+          <div class="license-row">
+            <input type="email" id="recover-email" placeholder="PayPal email">
+            <input type="text" id="recover-order" placeholder="PayPal order / transaction ID">
+            <button class="btn btn-secondary" id="recover-btn" style="width:auto;">Find</button>
+          </div>
+          <div id="recover-msg" class="license-msg"></div>
+        </details>
       </div>
       <div style="border-top:1px solid var(--line);padding-top:12px;display:grid;gap:8px;">
         <label class="head" for="batch-select" style="font-size:.85rem;font-weight:700;text-align:left;">Puzzle pack (uses current settings):</label>
