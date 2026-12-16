@@ -93,9 +93,9 @@ async function setupCheckout() {
         if (r.data.key) {
           $('#new-key-value').textContent = r.data.key;
           $('#new-key').style.display = '';
-          if (r.data.emailed && r.data.email) {
+          if (r.data.email) {   // the license server emails the key to the PayPal address
             const note = $('#key-mail-note');
-            note.textContent = `We also emailed this key to ${r.data.email}.`;
+            note.textContent = `We're also emailing this key to ${r.data.email}. If it doesn't arrive, check spam, and copy or download the key now to be safe.`;
             note.classList.add('ok'); note.style.display = '';
           }
           msg.classList.add('ok');
