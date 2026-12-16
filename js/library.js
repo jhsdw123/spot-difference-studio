@@ -1,17 +1,45 @@
 // Illustrated puzzle library — 1:1 AI-illustrated pairs (photo-realistic scenes mirrored
 // from the Spot Hunt production DB + cartoon pairs from the generation pipeline).
-// Metadata in library/manifest.json, images in library/img/.
+// Free visitors get a fixed sample (library/free.json, images in library/img/).
+// The full library is locked in the sds-pro Worker and handed out only with a Pro license key.
 
 let manifest = null;
 let byStyle = {};
+let full = false;
+let access = { key: null, api: '' };
 
 const STYLE_LABELS = { photo: 'Photo', toon: 'Cartoon' };
 
+// Call when Pro turns on/off; the next loadLibrary() fetches the matching library.
+export function setLibraryAccess(key, api) {
+  if ((key || null) === access.key) return;
+  access = { key: key || null, api };
+  manifest = null;
+}
+
+export function isFullLibrary() { return full; }
+
+async function fetchManifest() {
+  if (access.key) {
+    try {
+      const res = await fetch(`${access.api}/lib/manifest?k=${encodeURIComponent(access.key)}`);
+      if (res.ok) {
+        const k = encodeURIComponent(access.key);
+        full = true;
+        return (await res.json()).map(e => ({ ...e,
+          aUrl: `${access.api}/img/${e.id}_a.webp?k=${k}`, bUrl: `${access.api}/img/${e.id}_b.webp?k=${k}` }));
+      }
+    } catch (e) { /* offline or server down — fall back to the free sample */ }
+  }
+  const res = await fetch('library/free.json');
+  if (!res.ok) throw new Error('library sample missing');
+  full = false;
+  return (await res.json()).map(e => ({ ...e, aUrl: `library/img/${e.id}_a.webp`, bUrl: `library/img/${e.id}_b.webp` }));
+}
+
 export async function loadLibrary() {
   if (manifest) return manifest;
-  const res = await fetch('library/manifest.json');
-  if (!res.ok) throw new Error('library manifest missing');
-  manifest = await res.json();
+  manifest = await fetchManifest();
   byStyle = {};
   for (const e of manifest) {
     const s = e.style || 'photo';
@@ -36,8 +64,8 @@ export function getLibraryPuzzle(style, num) {
     id: e.id,
     count: e.count,
     regions: e.regions,
-    aUrl: `library/img/${e.id}_a.webp`,
-    bUrl: `library/img/${e.id}_b.webp`,
+    aUrl: e.aUrl,
+    bUrl: e.bUrl,
   };
 }
 

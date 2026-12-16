@@ -2,7 +2,7 @@
 
 import { generatePuzzle, DIFF_DEFAULTS, THEMES } from './engine.js';
 import { exportPdf } from './pdf.js';
-import { loadLibrary, librarySize, getLibraryPuzzle, sampleLibraryPuzzles, photoSvg } from './library.js';
+import { loadLibrary, librarySize, getLibraryPuzzle, sampleLibraryPuzzles, photoSvg, setLibraryAccess, isFullLibrary } from './library.js';
 
 const CONFIG = {
   // shown in PDF footers; uses the real host once deployed, falls back to the target domain locally
@@ -118,7 +118,10 @@ async function setupCheckout() {
 }
 
 function applyPro(on) {
+  const was = state.pro;
   state.pro = on;
+  setLibraryAccess(on ? localStorage.getItem('sds_license') : null, CONFIG.proApi);
+  if (was !== on && state.puzzle && state.style !== 'classic') { state.photoNum = null; regenerate(true); }
   $$('#batch-select option[data-pro]').forEach(o => { o.disabled = !on; });
   $('#pro-status').textContent = on ? 'Pro is active on this device. Thank you!' : '';
   $('#license-box').style.display = on ? 'none' : '';
@@ -161,7 +164,9 @@ function renderPreview() {
   if (p.photo) {
     $('#pv-a').innerHTML = photoSvg(p.aUrl);
     $('#pv-b').innerHTML = photoSvg(p.bUrl, state.showAnswers ? p.regions : null);
-    $('#pv-meta').textContent = `${p.styleLabel} #${p.num} of ${librarySize(p.style)} · ${p.count} differences`;
+    $('#pv-meta').textContent = isFullLibrary()
+      ? `${p.styleLabel} #${p.num} of ${librarySize(p.style)} · ${p.count} differences`
+      : `Free sample ${p.num} of ${librarySize(p.style)} · ${p.count} differences · Pro unlocks the full library`;
     $('#print-a').innerHTML = photoSvg(p.aUrl);
     $('#print-b').innerHTML = photoSvg(p.bUrl);
     $('#print-foot').textContent = `${p.styleLabel} #${p.num} · free printables at ${CONFIG.siteUrl}`;

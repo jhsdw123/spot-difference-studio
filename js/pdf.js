@@ -34,6 +34,7 @@ function svgToPng(svg, pxWidth, ratio) {
 function loadImg(src) {
   return new Promise((resolve, reject) => {
     const img = new Image();
+    img.crossOrigin = 'anonymous'; // Pro pictures come from the license server
     img.onload = () => resolve(img);
     img.onerror = reject;
     img.src = src;

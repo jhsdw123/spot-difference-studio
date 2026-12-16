@@ -94,16 +94,13 @@
   let byNum = null;
   let current = null;
 
-  async function loadData() {
-    if (byNum) return byNum;
-    const [nums, manifest] = await Promise.all([
-      fetch('library/pin-numbers.json').then(r => r.json()),
-      fetch('library/manifest.json').then(r => r.json()),
-    ]);
-    const byId = Object.fromEntries(manifest.map(e => [e.id, e]));
-    byNum = {};
-    for (const [id, n] of Object.entries(nums)) if (byId[id]) byNum[n] = byId[id];
-    return byNum;
+  // Answers come from the license server: puzzle data + watermarked preview pictures only.
+  const API = 'https://sds-pro.ielts-room.workers.dev';
+  async function loadEntry(n) {
+    const res = await fetch(`${API}/answer/${n}`);
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error('server');
+    return res.json();
   }
 
   function drawMarks(entry) {
@@ -128,13 +125,12 @@
     const msg = $('msg');
     msg.textContent = '';
     if (!n || n < 1) { msg.textContent = 'Enter the puzzle number printed on your sheet or pin.'; return; }
-    let data;
-    try { data = await loadData(); }
+    let entry;
+    try { entry = await loadEntry(n); }
     catch { msg.textContent = 'Could not load puzzle data — please refresh and try again.'; return; }
-    const entry = data[n];
     if (!entry) { msg.textContent = `Puzzle #${n} not found — double-check the number on your sheet.`; return; }
-    $('imgA').src = `library/img/${entry.id}_a.webp`;
-    $('imgB').src = `library/img/${entry.id}_b.webp`;
+    $('imgA').src = entry.a;
+    $('imgB').src = entry.b;
     $('count').textContent = `Puzzle #${n} — ${entry.count} differences`;
     current = { entry, n };
     drawMarks(entry);
@@ -149,7 +145,7 @@
   $('go').addEventListener('click', () => show(parseInt($('num').value, 10)));
 
   // A4 landscape student copy: both pictures on one sheet, no QR/answers/branding
-  const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = src; });
+  const loadImg = src => new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = rej; i.src = src; });
   $('printbtn').addEventListener('click', async () => {
     if (!current) return;
     const { entry, n } = current;
@@ -157,7 +153,7 @@
     btn.disabled = true; btn.textContent = 'Preparing…';
     try {
       const [ia, ib, mouse] = await Promise.all([
-        ...['a', 'b'].map(s => loadImg(`library/img/${entry.id}_${s}.webp`)),
+        ...['a', 'b'].map(s => loadImg(entry[s])),
         loadImg('assets/mouse-detective.png'),
       ]);
       const W = 1754, H = 1240;              // A4 landscape @150dpi
