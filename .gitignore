@@ -72,3 +72,5 @@ tools/_chk*
 /library/bw-safe.json
 /tools/packs-config.mjs
 /tools/kv-out/
+
+.wrangler/
