@@ -10,6 +10,8 @@ const CONFIG = {
   // Pro checkout + license server (Cloudflare Worker, folder sds-pro-worker). ?proapi= override works on localhost only
   proApi: (/localhost|127\.0\.0\.1/.test(location.hostname) && new URLSearchParams(location.search).get('proapi')) || 'https://sds-pro.ielts-room.workers.dev',
   youtubeUrl: 'https://www.youtube.com/@SpotHunt', // Spot Hunt channel URL for cross-promotion
+  // Amazon pages for our paperback books. Leave '' until the book is live; its button stays hidden.
+  amazonBooks: { b1: '', b2: '' },
 };
 
 const state = {
@@ -91,6 +93,11 @@ async function setupCheckout() {
         if (r.data.key) {
           $('#new-key-value').textContent = r.data.key;
           $('#new-key').style.display = '';
+          if (r.data.emailed && r.data.email) {
+            const note = $('#key-mail-note');
+            note.textContent = `We also emailed this key to ${r.data.email}.`;
+            note.classList.add('ok'); note.style.display = '';
+          }
           msg.classList.add('ok');
           msg.textContent = `Payment received — Pro unlocked! Order ID: ${data.orderID}`;
           unlockWithKey(r.data.key);
@@ -309,6 +316,23 @@ function bind() {
     }
   });
   setupCheckout();
+  $('#key-copy')?.addEventListener('click', async () => {
+    const key = $('#new-key-value').textContent;
+    try { await navigator.clipboard.writeText(key); $('#key-copy').textContent = 'Copied!'; }
+    catch (e) { window.prompt('Copy your license key:', key); }
+  });
+  $('#key-download')?.addEventListener('click', () => {
+    const key = $('#new-key-value').textContent;
+    const text = `Spot the Difference Studio Pro license key\n\n${key}\n\nEnter it at https://spothuntstudio.com/spot-difference-studio/#pro\nLost it? Use "Lost your key?" there with your PayPal email and transaction ID.\n`;
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' }));
+    a.download = 'spot-difference-studio-pro-key.txt';
+    document.body.appendChild(a); a.click(); a.remove();
+  });
+  $$('[data-amazon-book]').forEach(el => {
+    const url = CONFIG.amazonBooks[el.dataset.amazonBook];
+    if (url) el.querySelector('a').href = url; else el.style.display = 'none';
+  });
   if (CONFIG.youtubeUrl) {
     const yt = $('#yt-link');
     if (yt) { yt.href = CONFIG.youtubeUrl; yt.style.display = ''; }

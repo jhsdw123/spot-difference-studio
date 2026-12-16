@@ -6,7 +6,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Free Printable Spot the Difference Generator (with Answer Key) — Spot the Difference Studio</title>
 <meta name="description" content="Generate unlimited printable spot-the-difference puzzles for free. Pick a theme and difficulty, download a print-ready PDF with answer key. Perfect for teachers, senior care activities, kids, and puzzle book creators.">
-<link rel="canonical" href="https://spotdifferencestudio.com/">
+<link rel="canonical" href="https://spothuntstudio.com/spot-difference-studio/">
+<meta property="og:url" content="https://spothuntstudio.com/spot-difference-studio/">
 <meta property="og:title" content="Free Printable Spot the Difference Generator">
 <meta property="og:description" content="Unlimited printable spot-the-difference puzzles with answer keys. Free, no signup, works in your browser.">
 <meta property="og:type" content="website">
@@ -19,6 +20,7 @@
   "@context": "https://schema.org",
   "@type": "WebApplication",
   "name": "Spot the Difference Studio",
+  "url": "https://spothuntstudio.com/spot-difference-studio/",
   "applicationCategory": "EducationalApplication",
   "operatingSystem": "Any (browser)",
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
@@ -35,7 +37,9 @@
     { "@type": "Question", "name": "Can I use the puzzles in my classroom or care home?",
       "acceptedAnswer": { "@type": "Answer", "text": "Absolutely. Free puzzles may be printed and shared for personal, classroom, therapy, and activity use without limit." } },
     { "@type": "Question", "name": "Can I sell books made with these puzzles (Amazon KDP, Etsy)?",
-      "acceptedAnswer": { "@type": "Answer", "text": "Commercial use, including puzzle books you sell on Amazon KDP or Etsy, is included in the Pro license. Pro also adds bulk generation and KDP trim sizes." } },
+      "acceptedAnswer": { "@type": "Answer", "text": "Commercial use, including puzzle books you sell on Amazon KDP or Etsy, is included in the Pro license. Pro also adds bulk generation and KDP trim sizes. See the full license terms at https://spothuntstudio.com/spot-difference-studio/license.html." } },
+    { "@type": "Question", "name": "Do I need to disclose AI when I publish on Amazon KDP?",
+      "acceptedAnswer": { "@type": "Answer", "text": "The picture puzzles (Cartoon and Photo styles) are AI-generated illustrations, so Amazon KDP asks you to declare AI-generated images when you upload your book. The Simple shapes puzzles are drawn by code and are not AI-generated. No credit to this site is required." } },
     { "@type": "Question", "name": "Are the puzzles always different?",
       "acceptedAnswer": { "@type": "Answer", "text": "Yes. Puzzles are generated from a random seed, so there are hundreds of thousands of unique combinations. Each puzzle shows its number so you can recreate it any time." } },
     { "@type": "Question", "name": "Do the puzzles work for people with dementia or low vision?",
@@ -196,6 +200,7 @@
         <li><strong>KDP trim sizes:</strong> 8.5″×11″ and 6″×9″ page formats for Amazon KDP</li>
         <li><strong>Commercial license:</strong> sell the puzzles in books, worksheets, and activity packs</li>
         <li>One-time payment, lifetime license — no subscription</li>
+        <li><a href="license.html">Read the full license terms</a> (what you can sell and edit, and AI disclosure for KDP)</li>
       </ul>
     </div>
     <div class="pro-box">
@@ -205,6 +210,11 @@
       <div id="new-key" class="new-key" style="display:none;">
         <div>Your Pro license key — save it somewhere safe:</div>
         <code id="new-key-value"></code>
+        <div class="license-row" style="margin-top:8px;">
+          <button class="btn btn-secondary" id="key-copy" type="button" style="width:auto;">Copy key</button>
+          <button class="btn btn-secondary" id="key-download" type="button" style="width:auto;">Download as file</button>
+        </div>
+        <div id="key-mail-note" class="license-msg" style="display:none;"></div>
       </div>
       <div id="pro-status" class="license-msg ok"></div>
       <div id="license-box">
@@ -236,6 +246,31 @@
           </select>
           <button class="btn btn-teal" id="btn-batch" style="width:auto;white-space:nowrap;">Generate pack</button>
         </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="books" class="content">
+    <h2>Ready-made puzzle books</h2>
+    <p class="lead">Prefer a finished book? Our printable volumes and paperback puzzle books come with answer pages included.</p>
+    <div class="cards4">
+      <div class="card">
+        <div class="ico">🛍️</div>
+        <h3>Printable volumes on Etsy</h3>
+        <p>Instant-download PDF puzzle packs for seniors and families: Cozy Moments and more, plus a Christmas Special.</p>
+        <p><a class="btn btn-primary" href="https://www.etsy.com/shop/SpotHuntPuzzles" target="_blank" rel="noopener" style="width:auto;">Visit our Etsy shop</a></p>
+      </div>
+      <div class="card">
+        <div class="ico">📖</div>
+        <h3>Spot the Difference for Seniors</h3>
+        <p>Book 1 of our paperback puzzle books for older adults, for relaxed brain exercise at home or in care settings.</p>
+        <p data-amazon-book="b1"><a class="btn btn-primary" href="#" target="_blank" rel="noopener" style="width:auto;">See it on Amazon</a></p>
+      </div>
+      <div class="card">
+        <div class="ico">📻</div>
+        <h3>Spot the Difference for Seniors: Remember When</h3>
+        <p>Book 2 of the series, with scenes from years gone by.</p>
+        <p data-amazon-book="b2"><a class="btn btn-primary" href="#" target="_blank" rel="noopener" style="width:auto;">See it on Amazon</a></p>
       </div>
     </div>
   </section>
@@ -288,7 +323,15 @@
     </details>
     <details>
       <summary>Can I sell books made with these puzzles (Amazon KDP, Etsy)?</summary>
-      <p>Yes, with the Pro license. It covers commercial use in puzzle books, printables you sell, and activity packs, and adds KDP trim sizes plus 10–50 puzzle bulk generation.</p>
+      <p>Yes, with the Pro license. It covers commercial use in puzzle books, printables you sell, and activity packs, and adds KDP trim sizes plus 10–50 puzzle bulk generation. Picture puzzles are shared with every Pro user, so other sellers may use some of the same scenes. The <a href="license.html">license terms</a> explain what you can sell and edit.</p>
+    </details>
+    <details>
+      <summary>Do I need to disclose AI when I publish on Amazon KDP?</summary>
+      <p>The picture puzzles (Cartoon and Photo styles) are AI-generated illustrations, so Amazon KDP asks you to declare AI-generated images when you upload your book. The Simple shapes puzzles are drawn by code and are not AI-generated. You don't need to credit this site.</p>
+    </details>
+    <details>
+      <summary>Can I put one picture above the other?</summary>
+      <p>Yes. Every PDF page places picture A on top and picture B below it, on A4, US Letter, and the KDP sizes. The on-screen preview can switch between stacked and side by side.</p>
     </details>
     <details>
       <summary>Are the puzzles always different?</summary>
@@ -309,13 +352,15 @@
 <footer class="site">
   <div class="foot-links">
     <a href="#generator">Generator</a>
-    <a href="#pro">Pro license</a>
+    <a href="#pro">Pro</a>
+    <a href="license.html">License terms</a>
+    <a href="#books">Puzzle books</a>
     <a href="guides/">Guides</a>
     <a href="privacy.html">Privacy</a>
     <a id="yt-link" href="#" style="display:none" target="_blank" rel="noopener">YouTube: Spot Hunt</a>
     <a href="mailto:9.dain.9@gmail.com">Contact</a>
   </div>
-  <div>© 2026 Spot the Difference Studio · All puzzles are original artwork — illustrated photo scenes and procedurally generated cartoons.</div>
+  <div>© 2026 Spot the Difference Studio by SpotHunt Studio · Picture puzzles are AI-generated illustrations; Simple shapes puzzles are drawn by code.</div>
 </footer>
 
 <!-- hidden print layout -->
